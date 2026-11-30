@@ -13,42 +13,42 @@ const ROUTE_CHECKS = [
   },
   {
     routePath: '/professional-work',
-    distFile: 'professional-work/index.html',
+    distFile: 'professional-work.html',
     canonical: `${CANONICAL_ORIGIN}/professional-work`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/professional-work.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {
     routePath: '/connect',
-    distFile: 'connect/index.html',
+    distFile: 'connect.html',
     canonical: `${CANONICAL_ORIGIN}/connect`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/connect.jpg`,
     jsonLdType: '"@type": "ContactPage"',
   },
   {
     routePath: '/project/01',
-    distFile: 'project/01/index.html',
+    distFile: 'project/01.html',
     canonical: `${CANONICAL_ORIGIN}/project/01`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {
     routePath: '/project/02',
-    distFile: 'project/02/index.html',
+    distFile: 'project/02.html',
     canonical: `${CANONICAL_ORIGIN}/project/02`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {
     routePath: '/project/03',
-    distFile: 'project/03/index.html',
+    distFile: 'project/03.html',
     canonical: `${CANONICAL_ORIGIN}/project/03`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/03-ventour-jacket.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {
     routePath: '/project/04',
-    distFile: 'project/04/index.html',
+    distFile: 'project/04.html',
     canonical: `${CANONICAL_ORIGIN}/project/04`,
     ogImage: `${CANONICAL_ORIGIN}/images/og/04-stridetour-pant.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
@@ -139,15 +139,29 @@ function verifyBuild() {
     const hasOgImage = html.includes(`<meta property="og:image" content="${check.ogImage}" />`);
     const hasTwitterImage = html.includes(`<meta name="twitter:image" content="${check.ogImage}" />`);
     const hasJsonLd = html.includes(check.jsonLdType);
+    const hasModuleScript = html.includes('<script type="module"');
+    const hasStylesheet = html.includes('rel="stylesheet"');
+    const hasH1 = /<h1\b[^>]*>[\s\S]*?<\/h1>/i.test(html);
     const hasRootAssets = !html.includes('src="./assets/') && !html.includes('href="./assets/');
-    const ok = hasCanonical && hasOgImage && hasTwitterImage && hasJsonLd && hasRootAssets;
+    const ok =
+      hasCanonical &&
+      hasOgImage &&
+      hasTwitterImage &&
+      hasJsonLd &&
+      hasModuleScript &&
+      hasStylesheet &&
+      hasH1 &&
+      hasRootAssets;
     record(
       `dist/${check.distFile}`,
       ok,
       ok
-        ? 'Canonical, JPG social tags, JSON-LD, and root-absolute assets verified'
+        ? 'Canonical, Vite module/CSS assets, fallback H1, JPG social tags, and JSON-LD verified'
         : `Issues: ${[
             !hasCanonical && 'canonical',
+            !hasModuleScript && '<script type="module"',
+            !hasStylesheet && 'rel="stylesheet"',
+            !hasH1 && '<h1>',
             !hasOgImage && 'og:image',
             !hasTwitterImage && 'twitter:image',
             !hasJsonLd && 'JSON-LD',
@@ -239,10 +253,10 @@ async function verifyLive() {
     record('HTTPS upgrade http://nihilalpine.com/', false, err.message);
   }
 
-  // 5. Live per-route canonical & JPG social card verification
+  // 5. Live per-route canonical & JPG social card verification (no redirects allowed)
   for (const check of ROUTE_CHECKS) {
     try {
-      const res = await fetch(check.canonical, { redirect: 'follow' });
+      const res = await fetch(check.canonical, { redirect: 'manual' });
       const html = await res.text();
       const hasCanonical = html.includes(`<link rel="canonical" href="${check.canonical}" />`);
       const hasOgImage = html.includes(`<meta property="og:image" content="${check.ogImage}" />`);
@@ -250,7 +264,7 @@ async function verifyLive() {
       record(
         `GET ${check.canonical}`,
         ok,
-        `HTTP ${res.status}${ok ? ' (route canonical + JPG og:image verified)' : ' (missing route-specific meta)'}`
+        `HTTP ${res.status}${ok ? ' (direct 200, route canonical + JPG og:image verified)' : res.status >= 300 && res.status < 400 ? ` -> ${res.headers.get('location') || '(redirect)'}` : ' (missing route-specific meta)'}`
       );
     } catch (err) {
       record(`GET ${check.canonical}`, false, err.message);

@@ -3,6 +3,18 @@ import path from 'node:path';
 
 const CANONICAL_ORIGIN = 'https://nihilalpine.com';
 
+const SHARED_NAV_HTML = `        <nav aria-label="Portfolio navigation">
+          <ul>
+            <li><a href="/">Home — Selected Works</a></li>
+            <li><a href="/professional-work">Professional Work — Static Labs</a></li>
+            <li><a href="/connect">Connect — Prototypes &amp; Inquiries</a></li>
+            <li><a href="/project/01">01 CORIUM GLOVE</a></li>
+            <li><a href="/project/02">02 ALPTOUR PACK</a></li>
+            <li><a href="/project/03">03 VENTOUR JACKET</a></li>
+            <li><a href="/project/04">04 STRIDETOUR PANT</a></li>
+          </ul>
+        </nav>`;
+
 const ROUTE_SPECS = [
   {
     routePath: '/professional-work',
@@ -11,6 +23,21 @@ const ROUTE_SPECS = [
       'FP1 Minimalist Chest Pack and modular on-water carry systems developed for Static Labs in partnership with Caid Lunt. Visit staticlabs.us.',
     image: `${CANONICAL_ORIGIN}/images/og/professional-work.jpg`,
     imageAlt: 'Static Labs FP1 Minimalist Chest Pack — Commercial softgoods design by Tanner Gerrard in partnership with Caid Lunt',
+    bodyHtml: `      <main>
+        <h1>Static Labs — FP1 Minimalist Chest Pack</h1>
+        <p>
+          Commercial softgoods and modular on-water carry systems developed for Static Labs in
+          partnership with Caid Lunt. Built backward from everything that gets in the way on the
+          water: one main compartment, two quick-access pockets, no-shift G-hook harness, and a
+          flat chest profile.
+        </p>
+        <ul>
+          <li>FP1 Minimalist Chest Pack — Subtractive gridstop construction with zero wasted volume</li>
+          <li>Modular Ecosystem — NH1 Mag-Net Holster, TC1 Tippet Cinch, PL1 Utility Tether, GINK1 Floatant Holder</li>
+          <li>Official Storefront — <a href="https://staticlabs.us/">staticlabs.us</a></li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -61,6 +88,19 @@ const ROUTE_SPECS = [
       'Get in touch with Tanner Gerrard for collaborations in Softgoods and Technical Apparel design, field testing, and direct inquiries.',
     image: `${CANONICAL_ORIGIN}/images/og/connect.jpg`,
     imageAlt: 'Tanner Gerrard — Softgoods and Technical Apparel Designer in Utah',
+    bodyHtml: `      <main>
+        <h1>Connect — Prototypes &amp; Inquiries</h1>
+        <p>
+          Corium crack gloves and alpine equipment built in Utah by Tanner Gerrard. Reach out for
+          softgoods and technical apparel collaborations, field testing, and direct orders.
+        </p>
+        <ul>
+          <li>Email: <a href="mailto:tannerbgerrard@gmail.com">tannerbgerrard@gmail.com</a></li>
+          <li>Instagram: <a href="https://www.instagram.com/nihilalpine/">@nihilalpine</a></li>
+          <li>LinkedIn: <a href="https://www.linkedin.com/in/tanner-gerrard-8376241ba">Tanner Gerrard</a></li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -98,6 +138,21 @@ const ROUTE_SPECS = [
       'Technical analysis and process archive for the CORIUM GLOVE. A durable second skin for your most demanding alpine ascents. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
     imageAlt: 'CORIUM GLOVE — 0.8mm technical leather alpine climbing glove by Tanner Gerrard',
+    bodyHtml: `      <main>
+        <h1>CORIUM GLOVE</h1>
+        <p>
+          A durable second skin for your most demanding alpine ascents. Constructed from 0.8mm
+          technical leather with high-tenacity UHMWPE stitching and a recessed wrist closure to
+          eliminate bulky rubber overlays and maximize tactile sensitivity.
+        </p>
+        <ul>
+          <li>Category: Dermal Interface (2024)</li>
+          <li>Material: 0.8mm Technical Leather &amp; UHMWPE</li>
+          <li>Movement: High Output</li>
+          <li>Weight: 34g</li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -133,6 +188,21 @@ const ROUTE_SPECS = [
       'Technical analysis and process archive for the ALPTOUR PACK. Approach heavy. summit light. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
     imageAlt: 'ALPTOUR PACK — Modular Ultra 200X alpine pack by Tanner Gerrard',
+    bodyHtml: `      <main>
+        <h1>ALPTOUR PACK</h1>
+        <p>
+          Approach heavy, summit light. Modular Ultra 200X alpine load architecture that hauls 45L
+          during technical approaches and collapses via roll-top integration and internal tensioning
+          harnesses into a stable 25L summit pack.
+        </p>
+        <ul>
+          <li>Category: Load Architecture (2026)</li>
+          <li>Material: Ultra 200X Woven Composite</li>
+          <li>Movement: Sustained</li>
+          <li>Weight: 572g</li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -168,6 +238,21 @@ const ROUTE_SPECS = [
       'Technical analysis and process archive for the VENTOUR JACKET. Mapped protection. zoned breathability. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/03-ventour-jacket.jpg`,
     imageAlt: 'VENTOUR JACKET — Zoned breathable 6.6 nylon alpine shell by Tanner Gerrard',
+    bodyHtml: `      <main>
+        <h1>VENTOUR JACKET</h1>
+        <p>
+          Mapped protection, zoned breathability. Dynamic micro-climate alpine shell pairing
+          uncalendared 6.6 double-weave nylon at high-heat zones with protective calendared ripstop
+          and integrated laser-cut ventilation arrays.
+        </p>
+        <ul>
+          <li>Category: Climate Systems (2026)</li>
+          <li>Material: (Un)calendared 6.6 Nylon</li>
+          <li>Movement: Low Intensity</li>
+          <li>Weight: 350g</li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -203,6 +288,21 @@ const ROUTE_SPECS = [
       'Technical analysis and process archive for the STRIDETOUR PANT. High-output touring. mapped articulation. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/04-stridetour-pant.jpg`,
     imageAlt: 'STRIDETOUR PANT — Mechanical stretch 6.6 nylon alpine touring pant by Tanner Gerrard',
+    bodyHtml: `      <main>
+        <h1>STRIDETOUR PANT</h1>
+        <p>
+          High-output touring, mapped articulation. Procedurally patterned mechanical stretch 6.6
+          nylon alpine touring pant with three-dimensional knee articulation, seamless diamond
+          gusset, and seams rotated away from high-friction zones.
+        </p>
+        <ul>
+          <li>Category: Kinetic Systems (2025)</li>
+          <li>Material: Mechanical Stretch 6.6 Nylon</li>
+          <li>Movement: High Output</li>
+          <li>Weight: 347g</li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -245,61 +345,61 @@ function renderRouteHtml(templateHtml, spec) {
   const canonicalUrl = `${CANONICAL_ORIGIN}${spec.routePath}`;
   let html = templateHtml;
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(spec.title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(spec.title)}</title>`);
   html = html.replace(
     /<meta\s+name="title"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="title" content="${escapeAttr(spec.title)}" />`
+    () => `<meta name="title" content="${escapeAttr(spec.title)}" />`
   );
   html = html.replace(
     /<meta\s+name="description"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="description" content="${escapeAttr(spec.description)}" />`
+    () => `<meta name="description" content="${escapeAttr(spec.description)}" />`
   );
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[\s\S]*?"\s*\/>/,
-    `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`
+    () => `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:url"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`
+    () => `<meta property="og:url" content="${escapeAttr(canonicalUrl)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:title"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta property="og:title" content="${escapeAttr(spec.title)}" />`
+    () => `<meta property="og:title" content="${escapeAttr(spec.title)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:description"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta property="og:description" content="${escapeAttr(spec.description)}" />`
+    () => `<meta property="og:description" content="${escapeAttr(spec.description)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:image"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta property="og:image" content="${escapeAttr(spec.image)}" />`
+    () => `<meta property="og:image" content="${escapeAttr(spec.image)}" />`
   );
   html = html.replace(
     /<meta\s+property="og:image:alt"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta property="og:image:alt" content="${escapeAttr(spec.imageAlt)}" />`
+    () => `<meta property="og:image:alt" content="${escapeAttr(spec.imageAlt)}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:url"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="twitter:url" content="${escapeAttr(canonicalUrl)}" />`
+    () => `<meta name="twitter:url" content="${escapeAttr(canonicalUrl)}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="twitter:title" content="${escapeAttr(spec.title)}" />`
+    () => `<meta name="twitter:title" content="${escapeAttr(spec.title)}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="twitter:description" content="${escapeAttr(spec.description)}" />`
+    () => `<meta name="twitter:description" content="${escapeAttr(spec.description)}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:image"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="twitter:image" content="${escapeAttr(spec.image)}" />`
+    () => `<meta name="twitter:image" content="${escapeAttr(spec.image)}" />`
   );
   html = html.replace(
     /<meta\s+name="twitter:image:alt"\s+content="[\s\S]*?"\s*\/>/,
-    `<meta name="twitter:image:alt" content="${escapeAttr(spec.imageAlt)}" />`
+    () => `<meta name="twitter:image:alt" content="${escapeAttr(spec.imageAlt)}" />`
   );
 
-  // Replace homepage JSON-LD scripts with route-specific structured data
+  // Replace ONLY the JSON-LD section so Vite-injected script/stylesheet assets remain intact
   const jsonLdScripts = spec.jsonLd
     .map(
       (block) =>
@@ -310,12 +410,50 @@ function renderRouteHtml(templateHtml, spec) {
     )
     .join('\n');
 
+  if (/<!-- JSON-LD -->[\s\S]*?<!-- \/JSON-LD -->/.test(html)) {
+    html = html.replace(
+      /<!-- JSON-LD -->[\s\S]*?<!-- \/JSON-LD -->/,
+      () => `<!-- JSON-LD -->\n${jsonLdScripts}\n    <!-- /JSON-LD -->`
+    );
+  } else {
+    let inserted = false;
+    html = html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/g, () => {
+      if (!inserted) {
+        inserted = true;
+        return `${jsonLdScripts}\n    `;
+      }
+      return '';
+    });
+  }
+
+  // Inject semantic fallback HTML inside <div id="root">...</div>
   html = html.replace(
-    /<!-- JSON-LD -->[\s\S]*?(?=<\/head>)/,
-    `<!-- JSON-LD -->\n${jsonLdScripts}\n  `
+    /<div id="root">[\s\S]*?<\/div>/,
+    () => `<div id="root">\n${spec.bodyHtml}\n    </div>`
   );
 
   return html;
+}
+
+function assertValidGeneratedHtml(html, spec, targetFile) {
+  const canonicalUrl = `${CANONICAL_ORIGIN}${spec.routePath}`;
+  const missing = [];
+
+  if (!html.includes('<script type="module"')) {
+    missing.push('<script type="module"');
+  }
+  if (!html.includes('rel="stylesheet"')) {
+    missing.push('rel="stylesheet"');
+  }
+  if (!html.includes(`<link rel="canonical" href="${canonicalUrl}" />`)) {
+    missing.push(`canonical URL (${canonicalUrl})`);
+  }
+
+  if (missing.length > 0) {
+    throw new Error(
+      `Generated route HTML failed validation for ${targetFile}: missing ${missing.join(', ')}`
+    );
+  }
 }
 
 const distDir = path.resolve(process.cwd(), 'dist');
@@ -328,11 +466,18 @@ if (!fs.existsSync(templatePath)) {
 
 const templateHtml = fs.readFileSync(templatePath, 'utf8');
 
-for (const spec of ROUTE_SPECS) {
-  const targetDir = path.join(distDir, spec.routePath.replace(/^\//, ''));
-  fs.mkdirSync(targetDir, { recursive: true });
-  const targetFile = path.join(targetDir, 'index.html');
-  fs.writeFileSync(targetFile, renderRouteHtml(templateHtml, spec), 'utf8');
+try {
+  for (const spec of ROUTE_SPECS) {
+    const relativeRoute = spec.routePath.replace(/^\//, '');
+    const targetFile = path.join(distDir, `${relativeRoute}.html`);
+    fs.mkdirSync(path.dirname(targetFile), { recursive: true });
+    const renderedHtml = renderRouteHtml(templateHtml, spec);
+    assertValidGeneratedHtml(renderedHtml, spec, targetFile);
+    fs.writeFileSync(targetFile, renderedHtml, 'utf8');
+  }
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
 }
 
-console.log(`Generated ${ROUTE_SPECS.length} static SEO route snapshots in dist/.`);
+console.log(`Generated ${ROUTE_SPECS.length} static SEO route snapshots as flat .html files in dist/.`);

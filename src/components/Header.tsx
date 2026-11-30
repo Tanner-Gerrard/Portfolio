@@ -20,10 +20,6 @@ const handleSpaClick = (
 };
 
 const NavContent = ({ className = '', view, navTo }: NavContentProps) => {
-  if (view === 'connect') {
-    return null;
-  }
-
   return (
     <nav className={className} aria-label="Primary Navigation">
       <a
@@ -39,7 +35,10 @@ const NavContent = ({ className = '', view, navTo }: NavContentProps) => {
       <a
         href="/connect"
         onClick={(e) => handleSpaClick(e, () => navTo('connect'))}
-        className="text-technical-label text-black hover:text-dynasty transition-colors whitespace-nowrap uppercase"
+        aria-current={view === 'connect' ? 'page' : undefined}
+        className={`text-technical-label transition-colors whitespace-nowrap uppercase ${
+          view === 'connect' ? 'text-dynasty' : 'text-black hover:text-dynasty'
+        }`}
       >
         Connect
       </a>
@@ -56,6 +55,8 @@ export interface HeaderProps {
 }
 
 export const Header = ({ view, navTo, isMenuOpen, setIsMenuOpen, className = '' }: HeaderProps) => {
+  const isSplitPane = view === 'index' || view === 'not-found';
+
   return (
     <header className={`z-50 shrink-0 ${className}`}>
       <div className="flex items-center justify-between px-8 lg:px-12 py-8">
@@ -68,38 +69,36 @@ export const Header = ({ view, navTo, isMenuOpen, setIsMenuOpen, className = '' 
         >
           Tanner Gerrard
         </a>
-        {view !== 'connect' && (
-          <div className="flex items-center gap-4 sm:gap-8">
-            <NavContent
-              className={`${
-                view === 'index' ? 'hidden min-[1250px]:flex' : 'hidden min-[565px]:flex'
-              } items-center gap-8 lg:gap-12`}
-              view={view}
-              navTo={navTo}
-            />
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className={`${
-                view === 'index' ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
-              } p-2 hover:text-dynasty transition-colors`}
-              aria-label="Toggle Menu"
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-4 sm:gap-8">
+          <NavContent
+            className={`${
+              isSplitPane ? 'hidden min-[1250px]:flex' : 'hidden min-[565px]:flex'
+            } items-center gap-8 lg:gap-12`}
+            view={view}
+            navTo={navTo}
+          />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className={`${
+              isSplitPane ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
+            } p-2 hover:text-dynasty transition-colors`}
+            aria-label="Toggle Menu"
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
-        {view !== 'connect' && isMenuOpen && (
+        {isMenuOpen && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className={`${
-              view === 'index' ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
+              isSplitPane ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
             } bg-surface border-b border-outline overflow-hidden px-8 pb-8`}
           >
             <NavContent className="flex flex-col gap-4 pt-4" view={view} navTo={navTo} />
