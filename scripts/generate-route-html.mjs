@@ -6,10 +6,10 @@ const CANONICAL_ORIGIN = 'https://nihilalpine.com';
 const SHARED_NAV_HTML = `        <nav aria-label="Portfolio navigation">
           <ul>
             <li><a href="/">Home — Selected Works</a></li>
-            <li><a href="/professional-work">Professional Work — Static Labs</a></li>
-            <li><a href="/connect">Connect — Prototypes &amp; Inquiries</a></li>
-            <li><a href="/project/01">01 CORIUM GLOVE</a></li>
-            <li><a href="/project/02">02 ALPTOUR PACK</a></li>
+            <li><a href="/professional-work">Commercial Work — Static Labs, ARID Offroad &amp; KISKA</a></li>
+            <li><a href="/connect">Connect — Profile &amp; Inquiries</a></li>
+            <li><a href="/project/01">01 ALPTOUR PACK</a></li>
+            <li><a href="/project/02">02 CORIUM GLOVE</a></li>
             <li><a href="/project/03">03 VENTOUR JACKET</a></li>
             <li><a href="/project/04">04 STRIDETOUR PANT</a></li>
           </ul>
@@ -18,23 +18,22 @@ const SHARED_NAV_HTML = `        <nav aria-label="Portfolio navigation">
 const ROUTE_SPECS = [
   {
     routePath: '/professional-work',
-    title: 'Static Labs — Professional Work | nihil',
+    title: 'Commercial Work — Static Labs, ARID Offroad & KISKA | nihil',
     description:
-      'FP1 Minimalist Chest Pack and modular on-water carry systems developed for Static Labs in partnership with Caid Lunt. Visit staticlabs.us.',
+      'Commercial softgoods, technical apparel, Illustrator tech packs, 100% recycled material BOMs, and factory sample reviews across Static Labs, ARID Offroad, and KISKA Design Agency.',
     image: `${CANONICAL_ORIGIN}/images/og/professional-work.jpg`,
-    imageAlt: 'Static Labs FP1 Minimalist Chest Pack — Commercial softgoods design by Tanner Gerrard in partnership with Caid Lunt',
+    imageAlt: 'Commercial softgoods, packs, and Illustrator tech packs by Tanner Gerrard across Static Labs, ARID Offroad, and KISKA',
     bodyHtml: `      <main>
-        <h1>Static Labs — FP1 Minimalist Chest Pack</h1>
+        <h1>Commercial Work — Static Labs, ARID Offroad &amp; KISKA</h1>
         <p>
-          Commercial softgoods and modular on-water carry systems developed for Static Labs in
-          partnership with Caid Lunt. Built backward from everything that gets in the way on the
-          water: one main compartment, two quick-access pockets, no-shift G-hook harness, and a
-          flat chest profile.
+          Commercial packs, softgoods, and technical apparel developed from concept and physical
+          bench mockups through Illustrator tech packs, recycled material BOMs, and factory sample
+          reviews across Static Labs, Young Automotive Group (ARID Offroad), and KISKA Design Agency.
         </p>
         <ul>
-          <li>FP1 Minimalist Chest Pack — Subtractive gridstop construction with zero wasted volume</li>
-          <li>Modular Ecosystem — NH1 Mag-Net Holster, TC1 Tippet Cinch, PL1 Utility Tether, GINK1 Floatant Holder</li>
-          <li>Official Storefront — <a href="https://staticlabs.us/">staticlabs.us</a></li>
+          <li>Static Labs — FP1 Minimalist Chest Pack, bench prototypes, and Sample Review S0-01</li>
+          <li>ARID Offroad / Young Automotive Group — Production outerwear, Illustrator tech packs, 100% recycled BOMs, and Sample Report V4</li>
+          <li>KISKA Design Agency (Austria) — KTM Terra Adventure Jacket material mapping and Red Bull KTM Replica Team apparel</li>
         </ul>
 ${SHARED_NAV_HTML}
       </main>`,
@@ -133,6 +132,56 @@ ${SHARED_NAV_HTML}
   },
   {
     routePath: '/project/01',
+    title: 'ALPTOUR PACK | nihil',
+    description:
+      'Technical analysis and process archive for the ALPTOUR PACK. Approach heavy, summit light. Designed by Tanner Gerrard.',
+    image: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
+    imageAlt: 'ALPTOUR PACK — Modular Ultra 200X alpine pack by Tanner Gerrard',
+    bodyHtml: `      <main>
+        <h1>ALPTOUR PACK</h1>
+        <p>
+          Approach heavy, summit light. Modular Ultra 200X alpine load architecture that hauls 45L
+          during technical approaches and collapses via roll-top integration and internal tensioning
+          harnesses into a stable 25L summit pack.
+        </p>
+        <ul>
+          <li>Category: Load Architecture (2026)</li>
+          <li>Material: Ultra 200X Woven Composite</li>
+          <li>Volume: 45L to 25L</li>
+          <li>Weight: 572g</li>
+        </ul>
+${SHARED_NAV_HTML}
+      </main>`,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CreativeWork',
+        name: 'ALPTOUR PACK',
+        description:
+          'Modular Ultra 200X alpine load architecture collapsing from a 45L approach hauler to a 25L summit pack at 572g.',
+        url: `${CANONICAL_ORIGIN}/project/01`,
+        image: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
+        dateCreated: '2026',
+        genre: 'LOAD ARCHITECTURE',
+        material: 'Ultra 200X',
+        creator: {
+          '@type': 'Person',
+          name: 'Tanner Gerrard',
+          url: `${CANONICAL_ORIGIN}/`,
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${CANONICAL_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'ALPTOUR PACK', item: `${CANONICAL_ORIGIN}/project/01` },
+        ],
+      },
+    ],
+  },
+  {
+    routePath: '/project/02',
     title: 'CORIUM GLOVE | nihil',
     description:
       'Technical analysis and process archive for the CORIUM GLOVE. A durable second skin for your most demanding alpine ascents. Designed by Tanner Gerrard.',
@@ -160,7 +209,7 @@ ${SHARED_NAV_HTML}
         name: 'CORIUM GLOVE',
         description:
           'Constructed from 0.8mm technical leather with high-tenacity UHMWPE stitching. A 34g durable second skin engineered for high-output alpine ascents.',
-        url: `${CANONICAL_ORIGIN}/project/01`,
+        url: `${CANONICAL_ORIGIN}/project/02`,
         image: `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
         dateCreated: '2024',
         genre: 'DERMAL INTERFACE',
@@ -176,57 +225,7 @@ ${SHARED_NAV_HTML}
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${CANONICAL_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: 'CORIUM GLOVE', item: `${CANONICAL_ORIGIN}/project/01` },
-        ],
-      },
-    ],
-  },
-  {
-    routePath: '/project/02',
-    title: 'ALPTOUR PACK | nihil',
-    description:
-      'Technical analysis and process archive for the ALPTOUR PACK. Approach heavy. summit light. Designed by Tanner Gerrard.',
-    image: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
-    imageAlt: 'ALPTOUR PACK — Modular Ultra 200X alpine pack by Tanner Gerrard',
-    bodyHtml: `      <main>
-        <h1>ALPTOUR PACK</h1>
-        <p>
-          Approach heavy, summit light. Modular Ultra 200X alpine load architecture that hauls 45L
-          during technical approaches and collapses via roll-top integration and internal tensioning
-          harnesses into a stable 25L summit pack.
-        </p>
-        <ul>
-          <li>Category: Load Architecture (2026)</li>
-          <li>Material: Ultra 200X Woven Composite</li>
-          <li>Movement: Sustained</li>
-          <li>Weight: 572g</li>
-        </ul>
-${SHARED_NAV_HTML}
-      </main>`,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'CreativeWork',
-        name: 'ALPTOUR PACK',
-        description:
-          'Modular Ultra 200X alpine load architecture collapsing from a 45L approach hauler to a 25L summit pack at 572g.',
-        url: `${CANONICAL_ORIGIN}/project/02`,
-        image: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
-        dateCreated: '2026',
-        genre: 'LOAD ARCHITECTURE',
-        material: 'Ultra 200X',
-        creator: {
-          '@type': 'Person',
-          name: 'Tanner Gerrard',
-          url: `${CANONICAL_ORIGIN}/`,
-        },
-      },
-      {
-        '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${CANONICAL_ORIGIN}/` },
-          { '@type': 'ListItem', position: 2, name: 'ALPTOUR PACK', item: `${CANONICAL_ORIGIN}/project/02` },
+          { '@type': 'ListItem', position: 2, name: 'CORIUM GLOVE', item: `${CANONICAL_ORIGIN}/project/02` },
         ],
       },
     ],
@@ -235,7 +234,7 @@ ${SHARED_NAV_HTML}
     routePath: '/project/03',
     title: 'VENTOUR JACKET | nihil',
     description:
-      'Technical analysis and process archive for the VENTOUR JACKET. Mapped protection. zoned breathability. Designed by Tanner Gerrard.',
+      'Technical analysis and process archive for the VENTOUR JACKET. Mapped protection, zoned breathability. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/03-ventour-jacket.jpg`,
     imageAlt: 'VENTOUR JACKET — Zoned breathable 6.6 nylon alpine shell by Tanner Gerrard',
     bodyHtml: `      <main>
@@ -285,7 +284,7 @@ ${SHARED_NAV_HTML}
     routePath: '/project/04',
     title: 'STRIDETOUR PANT | nihil',
     description:
-      'Technical analysis and process archive for the STRIDETOUR PANT. High-output touring. mapped articulation. Designed by Tanner Gerrard.',
+      'Technical analysis and process archive for the STRIDETOUR PANT. High-output touring, mapped articulation. Designed by Tanner Gerrard.',
     image: `${CANONICAL_ORIGIN}/images/og/04-stridetour-pant.jpg`,
     imageAlt: 'STRIDETOUR PANT — Mechanical stretch 6.6 nylon alpine touring pant by Tanner Gerrard',
     bodyHtml: `      <main>

@@ -1,3 +1,35 @@
+export interface ProcessItem {
+  id: string;
+  phase: string;
+  title: string;
+  description: string;
+  image: string;
+  video?: string;
+  youtubeUrl?: string;
+  span?: string;
+  aspect?: string;
+  fit?: 'cover' | 'contain';
+  bgClass?: string;
+}
+
+export interface ArchiveItem {
+  id: string;
+  year?: string;
+  title: string;
+  caption: string;
+  image: string;
+  aspect?: string;
+  fit?: 'cover' | 'contain';
+}
+
+export interface EditorialFeature {
+  eyebrow: string;
+  heading: string;
+  image: string;
+  caption?: string;
+  aspect?: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -13,23 +45,27 @@ export interface Project {
     material: string;
     movement: string;
     weight: string;
+    volume?: string;
   };
   technicalOverview?: string;
   keyFeatures?: string[];
   designQuote?: string;
   designNarrative?: string[];
+  editorialFeature?: EditorialFeature;
   processGridAspect?: string;
-  process?: {
-    id: string;
-    phase: string;
-    title: string;
-    description: string;
-    image: string;
-    video?: string;
-    youtubeUrl?: string;
-    span?: string;
-    aspect?: string;
-  }[];
+  process?: ProcessItem[];
+  motionGallery?: {
+    eyebrow: string;
+    heading: string;
+    description?: string;
+    items: ProcessItem[];
+  };
+  archiveGallery?: {
+    eyebrow: string;
+    heading: string;
+    description?: string;
+    items: ArchiveItem[];
+  };
 }
 
 export type ViewType = 'index' | 'detail' | 'connect' | 'work' | 'not-found';

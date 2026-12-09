@@ -29,14 +29,14 @@ const ROUTE_CHECKS = [
     routePath: '/project/01',
     distFile: 'project/01.html',
     canonical: `${CANONICAL_ORIGIN}/project/01`,
-    ogImage: `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
+    ogImage: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {
     routePath: '/project/02',
     distFile: 'project/02.html',
     canonical: `${CANONICAL_ORIGIN}/project/02`,
-    ogImage: `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
+    ogImage: `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
     jsonLdType: '"@type": "CreativeWork"',
   },
   {

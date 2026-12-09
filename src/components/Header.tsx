@@ -7,6 +7,7 @@ interface NavContentProps {
   className?: string;
   view: ViewType;
   navTo: (newView: 'index' | 'detail' | 'connect' | 'work', project?: Project) => void;
+  hideCommercial?: boolean;
 }
 
 const handleSpaClick = (
@@ -19,19 +20,21 @@ const handleSpaClick = (
   }
 };
 
-const NavContent = ({ className = '', view, navTo }: NavContentProps) => {
+const NavContent = ({ className = '', view, navTo, hideCommercial = false }: NavContentProps) => {
   return (
     <nav className={className} aria-label="Primary Navigation">
-      <a
-        href="/professional-work"
-        onClick={(e) => handleSpaClick(e, () => navTo('work'))}
-        aria-current={view === 'work' ? 'page' : undefined}
-        className={`text-technical-label transition-colors whitespace-nowrap uppercase ${
-          view === 'work' ? 'text-dynasty' : 'text-black hover:text-dynasty'
-        }`}
-      >
-        Professional Work
-      </a>
+      {!hideCommercial && (
+        <a
+          href="/professional-work"
+          onClick={(e) => handleSpaClick(e, () => navTo('work'))}
+          aria-current={view === 'work' ? 'page' : undefined}
+          className={`text-technical-label transition-colors whitespace-nowrap uppercase ${
+            view === 'work' ? 'text-dynasty' : 'text-black hover:text-dynasty'
+          }`}
+        >
+          Commercial Work
+        </a>
+      )}
       <a
         href="/connect"
         onClick={(e) => handleSpaClick(e, () => navTo('connect'))}
@@ -56,6 +59,7 @@ export interface HeaderProps {
 
 export const Header = ({ view, navTo, isMenuOpen, setIsMenuOpen, className = '' }: HeaderProps) => {
   const isSplitPane = view === 'index' || view === 'not-found';
+  const hideDesktopCommercial = view === 'index';
 
   return (
     <header className={`z-50 shrink-0 ${className}`}>
@@ -72,16 +76,17 @@ export const Header = ({ view, navTo, isMenuOpen, setIsMenuOpen, className = '' 
         <div className="flex items-center gap-4 sm:gap-8">
           <NavContent
             className={`${
-              isSplitPane ? 'hidden min-[1250px]:flex' : 'hidden min-[565px]:flex'
-            } items-center gap-8 lg:gap-12`}
+              isSplitPane ? 'hidden min-[480px]:flex' : 'hidden min-[565px]:flex'
+            } items-center gap-6 lg:gap-10`}
             view={view}
             navTo={navTo}
+            hideCommercial={hideDesktopCommercial}
           />
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             className={`${
-              isSplitPane ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
+              isSplitPane ? 'min-[480px]:hidden' : 'min-[565px]:hidden'
             } p-2 hover:text-dynasty transition-colors`}
             aria-label="Toggle Menu"
             aria-expanded={isMenuOpen}
@@ -98,7 +103,7 @@ export const Header = ({ view, navTo, isMenuOpen, setIsMenuOpen, className = '' 
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             className={`${
-              isSplitPane ? 'min-[1250px]:hidden' : 'min-[565px]:hidden'
+              isSplitPane ? 'min-[480px]:hidden' : 'min-[565px]:hidden'
             } bg-surface border-b border-outline overflow-hidden px-8 pb-8`}
           >
             <NavContent className="flex flex-col gap-4 pt-4" view={view} navTo={navTo} />

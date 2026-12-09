@@ -73,8 +73,8 @@ export default function App() {
 const CANONICAL_ORIGIN = 'https://nihilalpine.com';
 
 const OG_IMAGE_BY_PROJECT: Record<string, string> = {
-  '01': `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
-  '02': `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
+  '01': `${CANONICAL_ORIGIN}/images/og/02-alptour-pack.jpg`,
+  '02': `${CANONICAL_ORIGIN}/images/og/01-corium-glove.jpg`,
   '03': `${CANONICAL_ORIGIN}/images/og/03-ventour-jacket.jpg`,
   '04': `${CANONICAL_ORIGIN}/images/og/04-stridetour-pant.jpg`,
 };
@@ -241,8 +241,8 @@ function AppContent() {
       canonicalUrl = `${CANONICAL_ORIGIN}/connect`;
       ogImage = `${CANONICAL_ORIGIN}/images/og/connect.jpg`;
     } else if (view === 'work') {
-      title = `Static Labs — Professional Work | nihil`;
-      description = "FP1 Minimalist Chest Pack and modular on-water carry systems developed for Static Labs in partnership with Caid Lunt. Visit staticlabs.us.";
+      title = `Commercial Work — Static Labs, ARID Offroad & KISKA | nihil`;
+      description = "Commercial softgoods, technical apparel, Illustrator tech packs, and factory sample reviews across Static Labs, ARID Offroad, and KISKA Design Agency.";
       canonicalUrl = `${CANONICAL_ORIGIN}/professional-work`;
       ogImage = `${CANONICAL_ORIGIN}/images/og/professional-work.jpg`;
     } else if (view === 'not-found') {

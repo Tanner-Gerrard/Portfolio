@@ -269,6 +269,69 @@ const resolveMediaUrl = (url?: string): string => {
   return `${cleanBase}${cleanUrl}`;
 };
 
+const ScrollPlayVideo = ({
+  src,
+  className,
+}: {
+  src: string;
+  className?: string;
+}) => {
+  const videoRef = React.useRef<HTMLVideoElement>(null);
+
+  React.useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.setAttribute('muted', '');
+
+    if (typeof IntersectionObserver === 'undefined') {
+      video.play().catch(() => {});
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (video.paused) {
+              try {
+                video.currentTime = 0;
+              } catch {}
+              video.play().catch(() => {});
+            }
+          } else if (!video.paused) {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      className={className}
+    />
+  );
+};
+
 const ProcessVideoPlayer = ({ 
   videoUrl, 
   imageUrl, 
@@ -330,24 +393,31 @@ const ProcessVideoPlayer = ({
       }
     };
 
-    // Autoplay immediately
-    tryPlay();
-
-    // IntersectionObserver to start/resume when visible
+    // IntersectionObserver to start from frame 0 when scrolled into view, pause when offscreen
     let observer: IntersectionObserver | null = null;
     if (typeof IntersectionObserver !== 'undefined' && containerRef.current) {
       observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            tryPlay();
+            if (video.paused) {
+              try {
+                video.currentTime = 0;
+              } catch {}
+              tryPlay();
+            }
+          } else if (!video.paused) {
+            video.pause();
           }
         });
-      }, { threshold: 0.15 });
+      }, { threshold: 0.25 });
       observer.observe(containerRef.current);
+    } else {
+      tryPlay();
     }
 
     return () => {
       if (observer) observer.disconnect();
+      video.pause();
     };
   }, [resolvedVideoSrc, activeYtId, fallbackYtId]);
 
@@ -374,22 +444,11 @@ const ProcessVideoPlayer = ({
           ref={videoRef}
           src={resolvedVideoSrc} 
           poster={resolvedImageSrc}
-          autoPlay 
           loop 
           muted 
           playsInline
           preload="auto"
           className="w-full h-full object-cover"
-          onLoadedMetadata={(e) => {
-            const v = e.currentTarget;
-            v.muted = true;
-            v.play().catch(() => {});
-          }}
-          onCanPlay={(e) => {
-            const v = e.currentTarget;
-            v.muted = true;
-            v.play().catch(() => {});
-          }}
           onError={() => {
             if (fallbackYtId) {
               setLoadFailed(true);
@@ -633,8 +692,8 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
   const touchStartX = React.useRef<number | null>(null);
   const touchStartY = React.useRef<number | null>(null);
 
-  const isGlove = activeProject.title.toUpperCase().includes('CORIUM') || activeProject.id === '01';
-  const isPack = activeProject.title.toUpperCase().includes('ALPTOUR') || activeProject.id === '02';
+  const isGlove = activeProject.title.toUpperCase().includes('CORIUM');
+  const isPack = activeProject.title.toUpperCase().includes('ALPTOUR');
 
   const getMediaCaption = (index: number) => {
     if (index === 0) {
@@ -647,12 +706,31 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
     const currentMedia = zoomableImages[index];
     if (!currentMedia) return null;
 
-    const matchedItem = activeProject.process?.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia);
+    const matchedItem =
+      activeProject.process?.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia) ||
+      activeProject.motionGallery?.items.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia);
     if (matchedItem) {
       return {
         phase: matchedItem.phase,
         title: matchedItem.title,
         description: matchedItem.description,
+      };
+    }
+
+    if (activeProject.editorialFeature && activeProject.editorialFeature.image === currentMedia) {
+      return {
+        phase: activeProject.editorialFeature.eyebrow,
+        title: activeProject.editorialFeature.heading,
+        description: activeProject.editorialFeature.caption || activeProject.designQuote || '',
+      };
+    }
+
+    const matchedArchive = activeProject.archiveGallery?.items.find(a => a.image === currentMedia);
+    if (matchedArchive) {
+      return {
+        phase: activeProject.archiveGallery?.eyebrow || 'ARCHIVE',
+        title: matchedArchive.title,
+        description: matchedArchive.caption,
       };
     }
 
@@ -790,11 +868,29 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
   if (galleryVideo && !zoomableImages.includes(galleryVideo)) {
     zoomableImages.push(galleryVideo);
   }
+  if (activeProject.editorialFeature?.image && !zoomableImages.includes(activeProject.editorialFeature.image)) {
+    zoomableImages.push(activeProject.editorialFeature.image);
+  }
   if (activeProject.process) {
     activeProject.process.forEach(item => {
       const media = item.youtubeUrl || item.video || item.image;
       if (media && !zoomableImages.includes(media)) {
         zoomableImages.push(media);
+      }
+    });
+  }
+  if (activeProject.motionGallery) {
+    activeProject.motionGallery.items.forEach(item => {
+      const media = item.youtubeUrl || item.video || item.image;
+      if (media && !zoomableImages.includes(media)) {
+        zoomableImages.push(media);
+      }
+    });
+  }
+  if (activeProject.archiveGallery) {
+    activeProject.archiveGallery.items.forEach(item => {
+      if (item.image && !zoomableImages.includes(item.image)) {
+        zoomableImages.push(item.image);
       }
     });
   }
@@ -806,7 +902,9 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
     if (isGlove && (getYoutubeId(currentMedia) || /(\.mp4|\.webm|\.mov)/i.test(currentMedia))) {
       return activeProject.detailImages?.[2] || '/images/projects/04-corium-glove/detail-1.avif';
     }
-    const matchedItem = activeProject.process?.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia);
+    const matchedItem =
+      activeProject.process?.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia) ||
+      activeProject.motionGallery?.items.find(p => (p.youtubeUrl || p.video || p.image) === currentMedia);
     if (matchedItem?.image) {
       return matchedItem.image;
     }
@@ -885,6 +983,7 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                   className={`w-full h-full ${isGlove ? 'object-contain' : 'object-cover'} opacity-100 transition-all duration-700 group-hover:scale-105`} 
                   style={activeProject.objectPosition ? { objectPosition: activeProject.objectPosition } : undefined}
                   loading="eager"
+                  fetchPriority="high"
                 />
               </div>
             </motion.div>
@@ -902,11 +1001,33 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                 </p>
               </div>
 
+              <div className="py-5 border-b border-outline grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6">
+                <div>
+                  <p className="text-technical-label text-gray-400 mb-1">Material</p>
+                  <p className="text-data-mono text-charcoal">{activeProject.specs.material}</p>
+                </div>
+                <div>
+                  <p className="text-technical-label text-gray-400 mb-1">Weight</p>
+                  <p className="text-data-mono text-charcoal">{activeProject.specs.weight}</p>
+                </div>
+                {activeProject.specs.volume ? (
+                  <div>
+                    <p className="text-technical-label text-gray-400 mb-1">Volume</p>
+                    <p className="text-data-mono text-charcoal">{activeProject.specs.volume}</p>
+                  </div>
+                ) : (
+                  <div>
+                    <p className="text-technical-label text-gray-400 mb-1">Output</p>
+                    <p className="text-data-mono text-charcoal">{activeProject.specs.movement}</p>
+                  </div>
+                )}
+              </div>
+
               <div className="py-6 border-b border-outline">
                 <p className="text-gray-600 leading-relaxed text-sm md:text-base">
                   {activeProject.technicalOverview || (isPack 
                     ? 'The Alptour is a modular alpine system designed for approach-to-summit efficiency. Constructed from Ultra 200X, it balances extreme abrasion resistance with a weight-to-volume ratio optimized for sustained vertical movement.'
-                    : `Engineered for high-output movement in variable alpine conditions. The ${activeProject.title} utilizes a hyper-breathable shell combined with strategic wind-resistant paneling.`)}
+                    : `Engineered for high-output movement in variable alpine conditions.`)}
                 </p>
               </div>
 
@@ -1004,10 +1125,70 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
         </section>
       )}
 
+      {activeProject.editorialFeature && (
+        <section className="mt-16 pt-12 px-8 md:px-10 lg:px-12 border-t border-outline">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-16 items-start">
+            <div className="lg:col-span-1 space-y-5">
+              <div>
+                <h3 className="text-technical-label text-dynasty mb-3 tracking-[0.25em]">
+                  {activeProject.editorialFeature.eyebrow}
+                </h3>
+                <h2 className="text-2xl md:text-3xl font-semibold tracking-tight uppercase leading-tight text-charcoal">
+                  {activeProject.editorialFeature.heading}
+                </h2>
+              </div>
+              {activeProject.designQuote && (
+                <p className="text-sm md:text-base font-medium text-charcoal leading-relaxed border-l-2 border-dynasty pl-4">
+                  {activeProject.designQuote}
+                </p>
+              )}
+              {activeProject.editorialFeature.caption && (
+                <p className="text-xs sm:text-sm text-gray-500 leading-relaxed font-light">
+                  {activeProject.editorialFeature.caption}
+                </p>
+              )}
+            </div>
+
+            <div className="lg:col-span-2">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  const idx = zoomableImages.indexOf(activeProject.editorialFeature!.image);
+                  setExpandedIndex(idx >= 0 ? idx : 0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const idx = zoomableImages.indexOf(activeProject.editorialFeature!.image);
+                    setExpandedIndex(idx >= 0 ? idx : 0);
+                  }
+                }}
+                className={
+                  activeProject.editorialFeature.aspect === 'natural'
+                    ? 'inline-block max-w-full overflow-hidden group cursor-zoom-in relative shadow-sm'
+                    : `${activeProject.editorialFeature.aspect || 'aspect-[16/10]'} bg-charcoal/10 overflow-hidden group cursor-zoom-in relative shadow-sm w-full`
+                }
+              >
+                <img
+                  src={activeProject.editorialFeature.image}
+                  alt={activeProject.editorialFeature.heading}
+                  className={
+                    activeProject.editorialFeature.aspect === 'natural'
+                      ? 'block w-auto max-w-full max-h-[82vh] h-auto transition-transform duration-700 group-hover:scale-[1.02]'
+                      : 'w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]'
+                  }
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {activeProject.process && (
-        <section className={`${isGlove ? 'mt-20 pt-12' : 'mt-48 pt-24'} px-8 md:px-10 lg:px-12 border-t border-outline`}>
-          <div className="mb-20">
-            <h3 className="text-technical-label text-dynasty mb-4 tracking-[0.3em]">Process Archive</h3>
+        <section className="mt-20 pt-14 px-8 md:px-10 lg:px-12 border-t border-outline">
+          <div className="mb-14">
+            <h3 className="text-technical-label text-dynasty mb-3 tracking-[0.25em]">Process Archive</h3>
             <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight uppercase leading-tight text-charcoal">
               From Sketch <br/>to System.
             </h2>
@@ -1018,6 +1199,7 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
             {activeProject.process.map((item, idx) => {
               const videoSrc = item.video || item.youtubeUrl;
               if (videoSrc) {
+                const isDirectMp4 = !item.youtubeUrl && !!item.video;
                 return (
                   <motion.div 
                     key={item.id}
@@ -1027,22 +1209,52 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                     transition={{ delay: idx * 0.05 }}
                     className="col-span-1 md:col-span-2 lg:col-span-3 border-t border-outline pt-10 mt-4 first:border-0 first:pt-0 first:mt-0"
                   >
-                    <div 
-                      className="bg-charcoal overflow-hidden group cursor-zoom-in relative aspect-video portrait:aspect-[3/4] lg:aspect-video w-full rounded-none border-0 shadow-lg"
-                      onClick={() => {
-                        const media = item.youtubeUrl || item.video || item.image;
-                        const mediaIdx = zoomableImages.indexOf(media);
-                        setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
-                      }}
-                    >
-                      <ProcessVideoPlayer 
-                        videoUrl={videoSrc} 
-                        imageUrl={item.image} 
-                        fallbackYoutubeUrl={item.youtubeUrl || activeProject.youtubeUrl}
-                        title={item.title} 
-                        aspectRatio="landscape"
-                      />
-                    </div>
+                    {isDirectMp4 ? (
+                      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-16 items-start">
+                        <div className="lg:col-span-1 space-y-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[10px] text-dynasty/60 font-bold">{(idx + 1).toString().padStart(2, '0')}</span>
+                            <p className="text-[10px] font-mono text-dynasty tracking-widest uppercase">{item.phase}</p>
+                          </div>
+                          <h4 className="text-xl font-bold uppercase tracking-tight text-charcoal">{item.title}</h4>
+                          <p className="text-gray-600 text-xs sm:text-sm leading-relaxed font-light">
+                            {item.description}
+                          </p>
+                        </div>
+                        <div className="lg:col-span-2 flex justify-start">
+                          <div
+                            className="inline-block overflow-hidden group cursor-zoom-in relative shadow-sm"
+                            onClick={() => {
+                              const media = item.video || item.image;
+                              const mediaIdx = zoomableImages.indexOf(media);
+                              setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
+                            }}
+                          >
+                            <ScrollPlayVideo
+                              src={item.video!}
+                              className="block w-auto max-w-full max-h-[78vh] h-auto"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div 
+                        className="bg-charcoal overflow-hidden group cursor-zoom-in relative aspect-video portrait:aspect-[3/4] lg:aspect-video w-full rounded-none border-0 shadow-lg"
+                        onClick={() => {
+                          const media = item.youtubeUrl || item.video || item.image;
+                          const mediaIdx = zoomableImages.indexOf(media);
+                          setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
+                        }}
+                      >
+                        <ProcessVideoPlayer 
+                          videoUrl={videoSrc} 
+                          imageUrl={item.image} 
+                          fallbackYoutubeUrl={item.youtubeUrl || activeProject.youtubeUrl}
+                          title={item.title} 
+                          aspectRatio="landscape"
+                        />
+                      </div>
+                    )}
                   </motion.div>
                 );
               }
@@ -1057,7 +1269,9 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                   className="col-span-1 space-y-5"
                 >
                   <div 
-                    className={`${item.aspect || activeProject.processGridAspect || 'aspect-[4/3]'} bg-charcoal/20 overflow-hidden group cursor-zoom-in relative rounded-none border-0 shadow-sm relative`}
+                    className={`${item.aspect || activeProject.processGridAspect || 'aspect-[4/3]'} ${
+                      item.bgClass ? item.bgClass : item.fit === 'contain' ? 'bg-white border border-outline/80' : 'bg-charcoal/10'
+                    } overflow-hidden group cursor-zoom-in relative rounded-none shadow-sm`}
                     onClick={() => {
                       const media = item.youtubeUrl || item.video || item.image;
                       const mediaIdx = zoomableImages.indexOf(media);
@@ -1067,7 +1281,8 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                     <img 
                       src={item.image} 
                       alt={item.title} 
-                      className={`w-full h-full ${activeProject.id === '04' ? 'object-contain' : 'object-cover'} transition-transform duration-700 hover:scale-105`}
+                      className={`w-full h-full ${item.fit === 'contain' ? (item.bgClass ? 'object-contain' : 'object-contain p-2') : 'object-cover'} transition-transform duration-700 hover:scale-105`}
+                      loading="lazy"
                       referrerPolicy="no-referrer"
                     />
                   </div>
@@ -1085,6 +1300,125 @@ export const DetailView = ({ view, navTo, isMenuOpen, setIsMenuOpen, activeProje
                 </motion.div>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {activeProject.motionGallery && (
+        <section className="mt-20 pt-14 px-8 md:px-10 lg:px-12 border-t border-outline">
+          <div className="mb-10 max-w-2xl">
+            <h3 className="text-technical-label text-dynasty mb-3 tracking-[0.25em]">
+              {activeProject.motionGallery.eyebrow}
+            </h3>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight uppercase leading-tight text-charcoal">
+              {activeProject.motionGallery.heading}
+            </h2>
+            {activeProject.motionGallery.description && (
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed mt-3">
+                {activeProject.motionGallery.description}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 items-start">
+            {activeProject.motionGallery.items.map((item, idx) => (
+              <div key={item.id} className="space-y-3">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    const media = item.video || item.image;
+                    const mediaIdx = zoomableImages.indexOf(media);
+                    setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const media = item.video || item.image;
+                      const mediaIdx = zoomableImages.indexOf(media);
+                      setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
+                    }
+                  }}
+                  className="inline-block w-full overflow-hidden group cursor-zoom-in relative shadow-sm"
+                >
+                  <ScrollPlayVideo
+                    src={item.video!}
+                    className="block w-full h-auto"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] text-dynasty/60 font-bold">
+                      {(idx + 1).toString().padStart(2, '0')}
+                    </span>
+                    <p className="text-[10px] font-mono text-dynasty tracking-widest uppercase">
+                      {item.phase}
+                    </p>
+                  </div>
+                  <h4 className="text-sm font-bold uppercase tracking-tight text-charcoal">
+                    {item.title}
+                  </h4>
+                  <p className="text-gray-600 text-xs leading-relaxed font-light">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {activeProject.archiveGallery && (
+        <section className="mt-24 pt-16 px-8 md:px-10 lg:px-12 border-t border-outline">
+          <div className="mb-12 max-w-2xl">
+            <h3 className="text-technical-label text-dynasty mb-3 tracking-[0.25em]">
+              {activeProject.archiveGallery.eyebrow}
+            </h3>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight uppercase leading-tight text-charcoal">
+              {activeProject.archiveGallery.heading}
+            </h2>
+            {activeProject.archiveGallery.description && (
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed mt-3">
+                {activeProject.archiveGallery.description}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12 items-start">
+            {activeProject.archiveGallery.items.map((item) => (
+              <div key={item.id} className="space-y-4">
+                <div
+                  className={`${item.aspect || 'aspect-[3/4]'} ${
+                    item.fit === 'contain' ? 'bg-white border border-outline/80' : 'bg-charcoal/10'
+                  } overflow-hidden group cursor-zoom-in relative shadow-sm`}
+                  onClick={() => {
+                    const mediaIdx = zoomableImages.indexOf(item.image);
+                    setExpandedIndex(mediaIdx >= 0 ? mediaIdx : 0);
+                  }}
+                >
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className={`w-full h-full ${
+                      item.fit === 'contain' ? 'object-contain p-2' : 'object-cover'
+                    } transition-transform duration-700 group-hover:scale-105`}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  {item.year && (
+                    <p className="text-[10px] font-mono text-dynasty tracking-widest uppercase">
+                      {item.year}
+                    </p>
+                  )}
+                  <h4 className="text-sm font-bold uppercase tracking-tight text-charcoal">
+                    {item.title}
+                  </h4>
+                  <p className="text-gray-600 text-xs leading-relaxed font-light">
+                    {item.caption}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       )}
