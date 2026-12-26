@@ -240,15 +240,6 @@ export const PROJECTS: Project[] = [
           aspect: 'aspect-[3/4]',
         },
         {
-          id: 'ap-nesting',
-          year: '2022 · PATTERNING',
-          title: '2D Pattern & Material-Zone Layout',
-          caption: 'Color-coded flat pattern layout mapping fabric zones, seam allowances, and panel nesting yield for early pack production.',
-          image: '/images/projects/01-alptour-pack/pattern-nesting.webp',
-          aspect: 'aspect-[4/3]',
-          fit: 'contain',
-        },
-        {
           id: 'ap-approach',
           year: '2024 · FIELD TEST',
           title: 'Mixed Snow & Rock Approach',
